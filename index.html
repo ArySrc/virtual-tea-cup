@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Tea Cup</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Drag the cutting chai glass across the page to fill it with warm virtual tea.">
+  <link rel="stylesheet" href="refined.css">
+</head>
+<body>
+  <main class="chai-page">
+    <header class="intro">
+      <img src="image.jpg" alt="Hand-drawn Chai illustration" class="chai-sketch" width="320" height="240">
+      <h1 class="page-title">Have a Chai</h1>
+      <p class="page-subtitle">Drag the glass across the counter to fill it with tea.</p>
+    </header>
+
+    <section class="stage" aria-label="Interactive cutting chai glass">
+      <div class="track" id="track">
+        <div class="glass-wrap" id="teaglass" role="presentation">
+          <div class="steam" id="steam" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+
+          <div class="teaglass">
+            <div class="tea-fill" id="teaFill">
+              <img src="s.svg" alt="" class="tea-wave" draggable="false" aria-hidden="true">
+              <div class="tea-body"></div>
+            </div>
+            <div class="glass-sheen" aria-hidden="true"></div>
+            <div class="glass-base" aria-hidden="true"></div>
+          </div>
+
+          <svg class="glass-outline" viewBox="0 0 200 220" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="4,2 196,2 165,218 35,218" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+            <line x1="33" y1="192" x2="167" y2="192" stroke="currentColor" stroke-width="1.2" opacity="0.28"/>
+          </svg>
+        </div>
+
+        <div class="counter-line" aria-hidden="true"></div>
+      </div>
+
+      <div class="controls">
+        <span class="fill-readout" id="fillReadout" aria-live="polite">0% full</span>
+        <input
+          type="range"
+          id="fillSlider"
+          class="fill-slider"
+          min="0"
+          max="100"
+          value="0"
+          aria-label="Chai fill level"
+        >
+        <button type="button" class="text-btn" id="resetBtn">Empty glass</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="https://www.arycodes.com/" class="footer-brand" rel="noopener noreferrer">AryCodes</a>
+  </footer>
+
+  <script>
+    const track = document.getElementById("track");
+    const glassWrap = document.getElementById("teaglass");
+    const teaFill = document.getElementById("teaFill");
+    const steam = document.getElementById("steam");
+    const fillReadout = document.getElementById("fillReadout");
+    const fillSlider = document.getElementById("fillSlider");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let isDragging = false;
+    let pointerOffsetX = 0;
+    let currentPercent = 20;
+
+    function getMaxX() {
+      const styles = getComputedStyle(track);
+      const padLeft = parseFloat(styles.paddingLeft) || 0;
+      const padRight = parseFloat(styles.paddingRight) || 0;
+      const usableWidth = track.clientWidth - padLeft - padRight;
+      return Math.max(0, usableWidth - glassWrap.offsetWidth);
+    }
+
+    function applyFill(percent) {
+      const clamped = Math.max(0, Math.min(100, percent));
+      currentPercent = clamped;
+
+      const maxX = getMaxX();
+      const x = (clamped / 100) * maxX;
+
+      glassWrap.style.transform = `translateX(${x}px)`;
+      // Scale fill from 0% to slightly over 100% height so the wave clears the top cleanly at full
+      const bodyHeight = clamped === 0 ? 0 : Math.min(100, clamped * 0.94);
+      teaFill.style.height = `${bodyHeight + (clamped > 0 ? 12 : 0)}%`;
+      teaFill.style.opacity = clamped <= 0.5 ? "0" : "1";
+
+      fillSlider.value = Math.round(clamped);
+      fillReadout.textContent = `${Math.round(clamped)}% full`;
+      steam.classList.toggle("is-visible", clamped >= 20);
+    }
+
+    function onPointerDown(event) {
+      isDragging = true;
+      glassWrap.classList.add("is-dragging");
+      glassWrap.setPointerCapture(event.pointerId);
+      const rect = glassWrap.getBoundingClientRect();
+      pointerOffsetX = event.clientX - rect.left;
+    }
+
+    function onPointerMove(event) {
+      if (!isDragging) return;
+      const trackRect = track.getBoundingClientRect();
+      const padLeft = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+      const maxX = getMaxX();
+      if (maxX === 0) return;
+
+      const rawX = event.clientX - trackRect.left - padLeft - pointerOffsetX;
+      const clampedX = Math.max(0, Math.min(maxX, rawX));
+      applyFill((clampedX / maxX) * 100);
+    }
+
+    function onPointerUp(event) {
+      if (!isDragging) return;
+      isDragging = false;
+      glassWrap.classList.remove("is-dragging");
+      if (glassWrap.hasPointerCapture(event.pointerId)) {
+        glassWrap.releasePointerCapture(event.pointerId);
+      }
+    }
+
+    glassWrap.addEventListener("pointerdown", onPointerDown);
+    glassWrap.addEventListener("pointermove", onPointerMove);
+    glassWrap.addEventListener("pointerup", onPointerUp);
+    glassWrap.addEventListener("pointercancel", onPointerUp);
+
+    fillSlider.addEventListener("input", () => {
+      applyFill(Number(fillSlider.value));
+    });
+
+    resetBtn.addEventListener("click", () => {
+      applyFill(0);
+    });
+
+    window.addEventListener("resize", () => {
+      applyFill(currentPercent);
+    });
+
+    applyFill(currentPercent);
+  </script>
+</body>
+</html>

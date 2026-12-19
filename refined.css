@@ -1,0 +1,359 @@
+:root {
+  --bg: #fafaf9;
+  --ink: #18181b;
+  --ink-soft: #52525b;
+  --muted: #71717a;
+  --rule: #d4d4d8;
+  --glass-tint: rgba(215, 222, 228, 0.34);
+  --glass-stroke: #3f3f46;
+  --tea-top: #c18244;
+  --tea-bottom: #8f5720;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+button,
+input,
+a {
+  font-family: inherit;
+}
+
+button,
+a {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.chai-page {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(24px, 4vw, 44px) 0 24px;
+  gap: 20px;
+}
+
+.intro {
+  padding: 0 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.chai-sketch {
+  width: 112px;
+  height: auto;
+  mix-blend-mode: multiply;
+  user-select: none;
+  pointer-events: none;
+  margin-bottom: 2px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: clamp(28px, 4.2vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  color: var(--ink);
+}
+
+.page-subtitle {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Full-width seamless counter track */
+.track {
+  position: relative;
+  width: 100%;
+  height: clamp(230px, 34vh, 290px);
+  padding: 0 clamp(20px, 4vw, 48px) 10px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.counter-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  height: 1px;
+  background-color: var(--rule);
+  pointer-events: none;
+}
+
+/* Draggable cutting chai glass */
+.glass-wrap {
+  position: relative;
+  width: clamp(160px, 22vw, 210px);
+  aspect-ratio: 200 / 220;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.22s ease;
+  z-index: 2;
+}
+
+.glass-wrap.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.teaglass {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(2% 1%, 98% 1%, 82.5% 99%, 17.5% 99%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    var(--glass-tint) 22%,
+    var(--glass-tint) 78%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  overflow: hidden;
+}
+
+.tea-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition: height 0.2s ease, opacity 0.2s ease;
+}
+
+.glass-wrap.is-dragging .tea-fill {
+  transition: opacity 0.15s ease;
+}
+
+.tea-wave {
+  display: block;
+  width: 100%;
+  height: auto;
+  flex-shrink: 0;
+  margin-bottom: -1px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.tea-body {
+  flex: 1;
+  width: 100%;
+  background: linear-gradient(180deg, var(--tea-top) 0%, var(--tea-top) 30%, var(--tea-bottom) 100%);
+}
+
+/* Subtle glass thickness reflection & bottom base */
+.glass-sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16%;
+  width: 12%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0)
+  );
+  pointer-events: none;
+}
+
+.glass-base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12%;
+  background: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+.glass-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--glass-stroke);
+  pointer-events: none;
+}
+
+/* Gentle steam lines */
+.steam {
+  position: absolute;
+  top: -42px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.steam.is-visible {
+  opacity: 1;
+}
+
+.steam span {
+  width: 2px;
+  height: 28px;
+  border-radius: 999px;
+  background-color: #a1a1aa;
+  animation: rise 2.8s ease-in-out infinite;
+}
+
+.steam span:nth-child(2) {
+  height: 36px;
+  margin-top: -8px;
+  animation-delay: 0.6s;
+}
+
+.steam span:nth-child(3) {
+  height: 22px;
+  margin-top: 6px;
+  animation-delay: 1.2s;
+}
+
+@keyframes rise {
+  0%, 100% {
+    transform: translateY(2px);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateY(-7px);
+    opacity: 0.55;
+  }
+}
+
+.controls {
+  width: min(100%, 640px);
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.fill-readout {
+  min-width: 78px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.fill-slider {
+  flex: 1;
+  min-width: 140px;
+  accent-color: var(--tea-bottom);
+  cursor: pointer;
+}
+
+.text-btn {
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.text-btn:hover {
+  color: var(--ink);
+}
+
+.site-footer {
+  width: 100%;
+  padding: 14px 20px;
+  text-align: center;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-decoration: none;
+  opacity: 0.72;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.footer-brand:hover {
+  opacity: 1;
+  color: var(--ink);
+}
+
+@media (max-width: 520px) {
+  .chai-sketch {
+    width: 92px;
+  }
+
+  .track {
+    height: 220px;
+    padding: 0 16px 10px;
+  }
+
+  .glass-wrap {
+    width: 144px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
